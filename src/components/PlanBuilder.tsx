@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { FaWhatsapp } from "react-icons/fa";
-import { FiCheck, FiUsers, FiCalendar } from "react-icons/fi";
+import { FiCheck, FiUsers, FiCalendar, FiSearch, FiPlus, FiX } from "react-icons/fi";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface Destination {
   name: string;
   slug: string;
   category: string;
+  image: string | null;
+  shortDesc: string | null;
 }
 
 interface PlanBuilderProps {
@@ -21,13 +24,20 @@ export default function PlanBuilder({ destinations }: PlanBuilderProps) {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+  const [search, setSearch] = useState("");
 
   const categories = ["All", ...Array.from(new Set(destinations.map((d) => d.category)))];
 
-  const filtered =
-    activeCategory === "All"
-      ? destinations
-      : destinations.filter((d) => d.category === activeCategory);
+  const query = search.trim().toLowerCase();
+  const filtered = destinations.filter((d) => {
+    if (activeCategory !== "All" && d.category !== activeCategory) return false;
+    if (!query) return true;
+    return (
+      d.name.toLowerCase().includes(query) ||
+      d.category.toLowerCase().includes(query) ||
+      (d.shortDesc?.toLowerCase().includes(query) ?? false)
+    );
+  });
 
   function toggleDestination(name: string) {
     setSelected((prev) =>
@@ -51,6 +61,29 @@ export default function PlanBuilder({ destinations }: PlanBuilderProps) {
           Pick the places you want to visit. We&apos;ll craft the perfect itinerary for you.
         </p>
 
+        {/* Search */}
+        <div className="relative mb-4">
+          <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search destinations..."
+            aria-label="Search destinations"
+            className="glass-input w-full !pl-11 !pr-10 text-base sm:text-sm"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700"
+            >
+              <FiX className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
         {/* Category Filter */}
         <div className="flex flex-wrap gap-2 mb-6">
           {categories.map((cat) => (
@@ -69,34 +102,80 @@ export default function PlanBuilder({ destinations }: PlanBuilderProps) {
         </div>
 
         {/* Destination Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {filtered.map((dest) => {
-            const isSelected = selected.includes(dest.name);
-            return (
-              <button
-                key={dest.slug}
-                onClick={() => toggleDestination(dest.name)}
-                className={`relative p-4 rounded-xl text-left transition-all duration-200 ${
-                  isSelected
-                    ? "bg-primary-900/10 border-2 border-primary-900/40 backdrop-blur-sm shadow-md shadow-primary-900/10"
-                    : "bg-white/40 backdrop-blur-sm border-2 border-white/40 hover:bg-white/60 hover:border-primary-900/30"
-                }`}
-              >
-                {isSelected && (
-                  <span className="absolute top-2 right-2 bg-gradient-to-r from-primary-900 to-primary-950 text-white rounded-full p-0.5 shadow-sm">
-                    <FiCheck className="w-3 h-3" />
-                  </span>
-                )}
-                <span className="font-medium text-gray-900 text-sm">
-                  {dest.name}
-                </span>
-                <span className="block text-xs text-gray-400 mt-1">
-                  {dest.category}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {filtered.length === 0 ? (
+          <div className="glass-card p-8 text-center text-gray-500">
+            No destinations match &ldquo;{search}&rdquo;
+            {activeCategory !== "All" && <> in {activeCategory}</>}.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filtered.map((dest) => {
+              const isSelected = selected.includes(dest.name);
+              return (
+                <div
+                  key={dest.slug}
+                  className={`flex flex-col rounded-2xl overflow-hidden transition-all duration-200 ${
+                    isSelected
+                      ? "bg-primary-900/10 border-2 border-primary-900/40 shadow-md shadow-primary-900/10"
+                      : "bg-white/50 backdrop-blur-sm border-2 border-white/40 hover:border-primary-900/30"
+                  }`}
+                >
+                  <div className="relative aspect-[4/3] bg-gray-100">
+                    {dest.image ? (
+                      <Image
+                        src={dest.image}
+                        alt={dest.name}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 33vw, 22vw"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-3xl bg-gradient-to-br from-primary-900/10 to-accent-100/30">
+                        📍
+                      </div>
+                    )}
+                    <span className="absolute top-2 left-2 bg-black/55 backdrop-blur-sm text-white text-[11px] font-medium px-2.5 py-1 rounded-full">
+                      {dest.category}
+                    </span>
+                    {isSelected && (
+                      <span className="absolute top-2 right-2 bg-gradient-to-r from-primary-900 to-primary-950 text-white rounded-full p-1 shadow-sm">
+                        <FiCheck className="w-3.5 h-3.5" />
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col flex-1 p-4">
+                    <h3 className="font-semibold text-gray-900">{dest.name}</h3>
+                    {dest.shortDesc && (
+                      <p className="text-xs text-gray-500 mt-1 line-clamp-2">{dest.shortDesc}</p>
+                    )}
+                    <div className="flex-1 min-h-3" />
+                    <button
+                      type="button"
+                      onClick={() => toggleDestination(dest.name)}
+                      aria-pressed={isSelected}
+                      className={`mt-auto w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                        isSelected
+                          ? "bg-white text-primary-900 border border-primary-900/30 hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                          : "bg-gradient-to-r from-primary-900 to-primary-950 text-white shadow-md shadow-primary-900/20 hover:-translate-y-0.5"
+                      }`}
+                    >
+                      {isSelected ? (
+                        <>
+                          <FiCheck className="w-4 h-4" /> Added &middot; Remove
+                        </>
+                      ) : (
+                        <>
+                          <FiPlus className="w-4 h-4" /> Add to Trip
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Summary Sidebar */}

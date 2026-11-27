@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 export const metadata: Metadata = {
   title: "Plan Your Trip | Build Your Custom Sri Lanka Tour",
   description:
-    "Select your dream destinations and get a personalized Sri Lanka tour quote via WhatsApp. Pick from 40+ destinations across culture, wildlife, beaches and more.",
+    "Select your dream destinations and get a personalized Sri Lanka tour quote via WhatsApp. Pick from 40+ destinations across culture, wildlife, beaches and more.",
   alternates: { canonical: "/plan" },
 };
 
@@ -16,7 +16,7 @@ export default async function PlanPage() {
   const destinations = await prisma.destination.findMany({
     where: { published: true },
     orderBy: { sortOrder: "asc" },
-    select: { name: true, slug: true, category: true },
+    select: { name: true, slug: true, category: true, image: true, shortDesc: true },
   });
 
   return (

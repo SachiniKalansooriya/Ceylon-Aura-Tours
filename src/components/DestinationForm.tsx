@@ -188,7 +188,17 @@ export default function DestinationForm({ initialData }: DestinationFormProps) {
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Image</label>
-        {form.image && <p className="text-sm text-gray-500 mb-2">Current: {form.image}</p>}
+        {(imageFile || form.image) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={imageFile ? URL.createObjectURL(imageFile) : form.image}
+            alt="Destination preview"
+            className="w-40 h-28 object-cover rounded-lg border border-gray-200 mb-2"
+          />
+        )}
+        <p className="text-xs text-gray-500 mb-2">
+          This image is shown on the destination pages and in the Plan Your Trip section.
+        </p>
         <input
           type="file"
           accept="image/*"
