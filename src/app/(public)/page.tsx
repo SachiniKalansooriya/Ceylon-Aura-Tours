@@ -11,6 +11,7 @@ import {
   FiMessageCircle,
   FiSend,
   FiPlay,
+  FiCheckCircle,
 } from "react-icons/fi";
 import Image from "next/image";
 import PackageCard from "@/components/PackageCard";
@@ -29,6 +30,7 @@ import ScrollReveal from "@/components/motion/ScrollReveal";
 import HeroVideo from "@/components/HeroVideo";
 import StoryCarousel from "@/components/StoryCarousel";
 import ReviewsSection from "@/components/ReviewsSection";
+import ContactForm from "@/components/ContactForm";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
@@ -289,8 +291,47 @@ export default async function HomePage() {
       {/* ───── GUEST REVIEWS ───── */}
       <ReviewsSection />
 
-      {/* Spacer between sections */}
-      <div className="h-16 sm:h-20 bg-[#faf9f7]" />
+      {/* ───── GET A QUOTE — target of the navbar "Get a Quote" button (/#get-a-quote) ───── */}
+      {/* Not wrapped in a scroll animation, so the form is already visible when the page jumps here. */}
+      <section
+        id="get-a-quote"
+        aria-labelledby="get-a-quote-heading"
+        className="bg-[#faf9f7] section-padding py-16 lg:py-24 scroll-mt-16 lg:scroll-mt-20"
+      >
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-5 gap-10 lg:gap-14 items-start">
+          <div className="lg:col-span-2">
+            <span className="section-label">Free Quote — No Obligation</span>
+            <h2 id="get-a-quote-heading" className="heading-section text-3xl sm:text-4xl mb-5">
+              Get a Quote for Your <span className="text-accent-500">Sri Lanka Tour</span>
+            </h2>
+            <p className="text-gray-600 leading-relaxed mb-8">
+              Tell us your dates, group size and the places you&apos;d love to see. We&apos;ll reply
+              within a few hours with a personalized itinerary and clear pricing.
+            </p>
+            <ul className="space-y-3">
+              {[
+                "Private tour with your own local driver",
+                "Fully customizable route and pace",
+                "No hidden costs or forced shopping stops",
+                "Reply within hours on WhatsApp",
+              ].map((point) => (
+                <li key={point} className="flex items-start gap-3 text-gray-700">
+                  <FiCheckCircle className="w-5 h-5 text-accent-500 flex-shrink-0 mt-0.5" />
+                  <span className="text-sm font-medium">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3 bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-sm">
+            <h3 className="font-display text-2xl font-bold text-accent-600 mb-2">Request Your Free Quote</h3>
+            <p className="text-gray-400 text-sm mb-8">
+              Fill in the form and WhatsApp opens with your message ready to send.
+            </p>
+            <ContactForm />
+          </div>
+        </div>
+      </section>
 
 {/* ───── CTA — dark navy ───── */}
 <section className="relative overflow-hidden">

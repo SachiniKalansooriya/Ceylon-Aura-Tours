@@ -9,6 +9,9 @@ import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 
 import { siteName } from "@/lib/seo";
 
+/** Homepage quote section (see #get-a-quote in src/app/(public)/page.tsx). */
+const quoteHref = "/#get-a-quote";
+
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/packages", label: "Packages" },
@@ -137,16 +140,25 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <motion.div className="ml-3" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link
+                href={quoteHref}
+                className="inline-flex items-center bg-accent-500 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-accent-600 transition-colors shadow-sm"
+              >
+                Get a Quote
+              </Link>
+            </motion.div>
             <motion.a
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ml-3 inline-flex items-center gap-2 bg-[#BCD5AC] text-black text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-green-600 transition-colors shadow-sm"
+              aria-label="Chat on WhatsApp"
+              className="ml-2 inline-flex items-center gap-2 bg-[#BCD5AC] text-black text-sm font-semibold px-3 xl:px-5 py-2.5 rounded-full hover:bg-green-600 transition-colors shadow-sm"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
               <FaWhatsapp className="w-4 h-4" />
-              WhatsApp
+              <span className="hidden xl:inline">WhatsApp</span>
             </motion.a>
           </div>
 
@@ -204,11 +216,18 @@ export default function Navbar() {
                   animate="open"
                   exit="exit"
                 >
+                  <Link
+                    href={quoteHref}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center justify-center bg-accent-500 text-white text-sm font-semibold w-full py-3 rounded-2xl mt-3 hover:bg-accent-600 transition-colors"
+                  >
+                    Get a Quote
+                  </Link>
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 bg-green-500 text-white text-sm font-semibold w-full py-3 rounded-2xl mt-3 hover:bg-green-600 transition-colors"
+                    className="flex items-center justify-center gap-2 bg-green-500 text-white text-sm font-semibold w-full py-3 rounded-2xl mt-2 hover:bg-green-600 transition-colors"
                   >
                     <FaWhatsapp className="w-4 h-4" />
                     Chat on WhatsApp
