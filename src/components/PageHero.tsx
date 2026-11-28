@@ -43,8 +43,9 @@ export default function PageHero({ label, title, description, children, height =
       {/* Content */}
        <div className="relative z-10 section-padding flex items-end" style={{ minHeight: height, paddingBottom: "3rem", paddingTop: "7rem" }}>
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
+          // No opacity fade: the H1 must be visible in the server HTML before JS runs.
+          initial={{ y: 25 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
         >
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-accent-400 mb-3 block">

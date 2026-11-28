@@ -51,8 +51,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["DM Sans", "system-ui", "sans-serif"],
-        display: ["Sora", "sans-serif"],
+        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-sora)", "sans-serif"],
+        accent: ["var(--font-playfair)", "serif"],
       },
       fontWeight: {
         700: "700",

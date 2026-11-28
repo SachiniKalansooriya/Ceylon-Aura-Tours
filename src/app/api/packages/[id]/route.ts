@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { checkFeaturedLimit } from "@/lib/featured";
+import { forgetSlugsFor, rememberOldSlug } from "@/lib/slug-redirects";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -23,6 +24,9 @@ export async function PUT(request: NextRequest, { params }: Props) {
   const body = await request.json();
   const limitError = await checkFeaturedLimit("package", body.featured, id);
   if (limitError) return limitError;
+
+  const before = await prisma.package.findUnique({ where: { id }, select: { slug: true } });
+  if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const pkg = await prisma.package.update({
     where: { id },
@@ -47,6 +51,7 @@ export async function PUT(request: NextRequest, { params }: Props) {
       published: body.published,
     },
   });
+  await rememberOldSlug("package", id, before.slug, pkg.slug);
 
   return NextResponse.json(pkg);
 }
@@ -60,7 +65,11 @@ export async function PATCH(request: NextRequest, { params }: Props) {
   const limitError = await checkFeaturedLimit("package", body.featured, id);
   if (limitError) return limitError;
 
+  const before = await prisma.package.findUnique({ where: { id }, select: { slug: true } });
+  if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   const pkg = await prisma.package.update({ where: { id }, data: body });
+  await rememberOldSlug("package", id, before.slug, pkg.slug);
   return NextResponse.json(pkg);
 }
 
@@ -70,5 +79,6 @@ export async function DELETE(request: NextRequest, { params }: Props) {
 
   const { id } = await params;
   await prisma.package.delete({ where: { id } });
+  await forgetSlugsFor("package", id);
   return NextResponse.json({ success: true });
 }

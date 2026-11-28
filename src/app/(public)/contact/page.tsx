@@ -11,7 +11,7 @@ import {
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 import ContactForm from "@/components/ContactForm";
 
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Ceylon Aura Tours";
+import { siteName } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Contact Us",

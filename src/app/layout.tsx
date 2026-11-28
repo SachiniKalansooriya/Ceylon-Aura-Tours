@@ -1,7 +1,30 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
+import { DM_Sans, Playfair_Display, Sora } from "next/font/google";
 import "./globals.css";
-import { siteName, siteUrl, defaultShareImage } from "@/lib/seo";
+import { siteName, siteUrl, defaultShareImage, shareImageSize } from "@/lib/seo";
+
+// Self-hosted at build time by next/font: no request to Google at runtime,
+// no render-blocking CSS, and size-adjusted fallbacks to avoid layout shift.
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-dm-sans",
+});
+const sora = Sora({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-sora",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["italic"],
+  display: "swap",
+  variable: "--font-playfair",
+});
 
 export const viewport: Viewport = {
   themeColor: "#0a1628",
@@ -35,7 +58,7 @@ export const metadata: Metadata = {
     title: `${siteName} | Private Tours & Travel in Sri Lanka`,
     description:
       "Discover Sri Lanka with private, customizable tour packages. Plan your dream trip today.",
-    images: [{ url: defaultShareImage, alt: `${siteName} — Sri Lanka tours` }],
+    images: [{ url: defaultShareImage, ...shareImageSize, alt: `${siteName} — private tours in Sri Lanka` }],
   },
   twitter: {
     card: "summary_large_image",
@@ -63,7 +86,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${dmSans.variable} ${sora.variable} ${playfair.variable}`}>
       <body className="font-sans">{children}</body>
     </html>
   );

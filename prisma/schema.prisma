@@ -61,6 +61,18 @@ model Destination {
   updatedAt   DateTime @updatedAt
 }
 
+/// Old package/destination slugs, kept so renamed URLs redirect (301) to the current one.
+model SlugRedirect {
+  id        String   @id @default(cuid())
+  kind      String   // "package" | "destination"
+  oldSlug   String
+  targetId  String   // id of the Package or Destination
+  createdAt DateTime @default(now())
+
+  @@unique([kind, oldSlug])
+  @@index([targetId])
+}
+
 model Category {
   id          String   @id @default(cuid())
   name        String   @unique

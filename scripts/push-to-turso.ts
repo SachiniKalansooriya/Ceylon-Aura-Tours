@@ -187,6 +187,19 @@ async function main() {
   await client.execute(`CREATE INDEX IF NOT EXISTS PasswordReset_email_idx ON PasswordReset(email)`);
   console.log("  ✅ PasswordReset table created");
 
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS SlugRedirect (
+      id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      oldSlug TEXT NOT NULL,
+      targetId TEXT NOT NULL,
+      createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  await client.execute(`CREATE UNIQUE INDEX IF NOT EXISTS SlugRedirect_kind_oldSlug_key ON SlugRedirect(kind, oldSlug)`);
+  await client.execute(`CREATE INDEX IF NOT EXISTS SlugRedirect_targetId_idx ON SlugRedirect(targetId)`);
+  console.log("  ✅ SlugRedirect table created");
+
   // Seed admin user
   const adminEmail = process.env.ADMIN_EMAIL || "admin@ceylonauratours.com";
   const adminPassword = process.env.ADMIN_PASSWORD || "admin123";

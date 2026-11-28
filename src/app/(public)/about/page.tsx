@@ -5,7 +5,7 @@ import ScrollReveal from "@/components/motion/ScrollReveal";
 import PageHero from "@/components/PageHero";
 import Link from "next/link";
 
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Ceylon Elephant Tours";
+import { siteName } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Us | Our Story",

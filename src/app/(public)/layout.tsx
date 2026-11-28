@@ -1,17 +1,34 @@
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Footer, { type FooterDestination } from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { prisma } from "@/lib/prisma";
 
-export default function PublicLayout({
+/** Featured destinations first, for the footer's "Top Destinations" links. */
+async function getTopDestinations(): Promise<FooterDestination[]> {
+  try {
+    return await prisma.destination.findMany({
+      where: { published: true },
+      select: { name: true, slug: true },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+      take: 6,
+    });
+  } catch {
+    // A database hiccup should never take down every public page; the footer just omits the links.
+    return [];
+  }
+}
+
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const topDestinations = await getTopDestinations();
   return (
     <>
       <Navbar />
       <main className="min-h-screen">{children}</main>
-      <Footer />
+      <Footer topDestinations={topDestinations} />
       <WhatsAppButton />
     </>
   );

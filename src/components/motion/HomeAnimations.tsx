@@ -3,13 +3,16 @@
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 
+/* Hero blocks never start at opacity 0: the server-rendered HTML must show the
+   H1 and hero text before any script runs (LCP + crawlers). Only a slide-in remains. */
+
 /* Hero text entrance */
 export function HeroReveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 30 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.8, ease: [0.25, 0.4, 0.25, 1] }}
     >
       {children}
@@ -22,8 +25,8 @@ export function HeroTitle({ children, className = "" }: { children: ReactNode; c
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 40 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.7, delay: 0.1, ease: [0.25, 0.4, 0.25, 1] }}
     >
       {children}
@@ -36,8 +39,8 @@ export function HeroSubtitle({ children, className = "" }: { children: ReactNode
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 20 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.6, delay: 0.4, ease: [0.25, 0.4, 0.25, 1] }}
     >
       {children}
@@ -50,8 +53,8 @@ export function HeroButtons({ children, className = "" }: { children: ReactNode;
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ y: 20 }}
+      animate={{ y: 0 }}
       transition={{ duration: 0.5, delay: 0.65, ease: [0.25, 0.4, 0.25, 1] }}
     >
       {children}

@@ -32,7 +32,7 @@ import ReviewsSection from "@/components/ReviewsSection";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
-import { absoluteUrl, defaultShareImage, logoPath, siteUrl } from "@/lib/seo";
+import { absoluteUrl, defaultShareImage, logoPath, siteName, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -70,8 +70,6 @@ export default async function HomePage() {
   ]);
 
   const whatsappUrl = buildSimpleWhatsAppUrl("Hi! I'd like to plan a tour of Sri Lanka.");
-  const siteName =
-    process.env.NEXT_PUBLIC_SITE_NAME || "Ceylon Aura Travels";
 
   return (
     <>
@@ -89,12 +87,11 @@ export default async function HomePage() {
             <div className="max-w-3xl mx-auto text-center">
               <HeroTitle>
                 <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-800 leading-[1.05] tracking-tight text-white text-balance">
-  <span className="text-accent-400" style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontWeight: 400 }}>
+  <span aria-hidden="true" className="block font-accent italic font-normal text-accent-400">
     Ayubowan
   </span>
-  <br />
-  <span className="text-3xl sm:text-4xl lg:text-5xl text-white">
-    Discover Sri Lanka
+  <span className="block mt-2 text-3xl sm:text-4xl lg:text-5xl text-white">
+    Private Sri Lanka Tours &amp; Custom Holiday Packages
   </span>
 </h1>
               </HeroTitle>

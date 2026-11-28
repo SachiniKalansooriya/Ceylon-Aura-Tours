@@ -6,7 +6,7 @@ import { FiPhone, FiMail, FiMapPin, FiArrowUpRight } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Ceylon Aura Tours";
+import { siteName } from "@/lib/seo";
 
 const footerColumns = {
   hidden: {},
@@ -24,7 +24,12 @@ const footerCol = {
   },
 };
 
-export default function Footer() {
+export interface FooterDestination {
+  name: string;
+  slug: string;
+}
+
+export default function Footer({ topDestinations = [] }: { topDestinations?: FooterDestination[] }) {
   const whatsappUrl = buildSimpleWhatsAppUrl("Hi! I'd like to plan a tour of Sri Lanka.");
 
   return (
@@ -75,7 +80,7 @@ export default function Footer() {
             <motion.div className="col-span-2 md:col-span-1 flex items-center" variants={footerCol}>
               <img
                 src="/images/ceylon_elephant_tours_logo.png"
-                alt="Ceylon Aura Tours"
+                alt={siteName}
                 className="w-full max-w-[220px] h-auto"
               />
             </motion.div>
@@ -106,6 +111,27 @@ export default function Footer() {
               </ul>
             </motion.div>
 
+            {/* Top destinations (internal links to the most important destination pages) */}
+            {topDestinations.length > 0 && (
+              <motion.div variants={footerCol}>
+                <h4 className="text-xs font-bold uppercase tracking-widest text-accent-400/70 mb-4">
+                  Top Destinations
+                </h4>
+                <ul className="space-y-2.5 text-sm">
+                  {topDestinations.map((d) => (
+                    <li key={d.slug}>
+                      <Link
+                        href={`/destinations/${d.slug}`}
+                        className="text-white/60 hover:text-accent-400 transition-colors duration-200 inline-flex items-center gap-1 group"
+                      >
+                        {d.name}
+                        <FiArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 -translate-y-0.5 group-hover:translate-y-0 transition-all duration-200" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            )}
 
             {/* Contact */}
             <motion.div variants={footerCol}>

@@ -7,7 +7,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Ceylon Aura Travels";
+import { siteName } from "@/lib/seo";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -96,7 +96,7 @@ export default function Navbar() {
 <Link href="/" className="flex items-center gap-3 group">
   <img
     src="/images/ceylon_elephant_tours_logo.png"
-    alt="Ceylon Elephant Tours"
+    alt={siteName}
     className={`rounded-full object-cover border-2 shadow-md transition-all duration-300 ${
       showSolid
         ? "h-11 w-11 lg:h-13 lg:w-13 border-primary-900/20"

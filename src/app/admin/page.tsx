@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { siteName } from "@/lib/seo";
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
@@ -45,7 +46,7 @@ export default function AdminLoginPage() {
         <div className="text-center mb-8">
           <Image
             src="/images/ceylon_elephant_tours_logo.png"
-            alt="Ceylon Aura Tours"
+            alt={siteName}
             width={160}
             height={60}
             className="mx-auto"
