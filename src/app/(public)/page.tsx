@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { socialLinks } from "@/lib/social";
 import { FaWhatsapp } from "react-icons/fa";
 import {
   FiArrowRight,
@@ -419,6 +420,7 @@ export default async function HomePage() {
             ...(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER && {
               telephone: `+${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER.replace(/\D/g, "")}`,
             }),
+            ...(socialLinks.length > 0 && { sameAs: socialLinks.map((s) => s.url) }),
             address: { "@type": "PostalAddress", addressCountry: "LK" },
             areaServed: { "@type": "Country", name: "Sri Lanka" },
             priceRange: "$$",

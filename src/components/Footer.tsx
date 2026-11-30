@@ -5,6 +5,8 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiPhone, FiMail, FiMapPin, FiArrowUpRight } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
+import SocialLinks from "@/components/SocialLinks";
+import { socialLinks } from "@/lib/social";
 
 import { siteName } from "@/lib/seo";
 
@@ -77,12 +79,20 @@ export default function Footer({ topDestinations = [] }: { topDestinations?: Foo
             variants={footerColumns}
           >
             {/* Brand */}
-            <motion.div className="col-span-2 md:col-span-1 flex items-center" variants={footerCol}>
+            <motion.div className="col-span-2 md:col-span-1 flex flex-col justify-center" variants={footerCol}>
               <img
                 src="/images/ceylon_elephant_tours_logo.png"
                 alt={siteName}
                 className="w-full max-w-[220px] h-auto"
               />
+              {socialLinks.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-accent-400/70 mb-3">
+                    Follow Us
+                  </h4>
+                  <SocialLinks />
+                </div>
+              )}
             </motion.div>
 
             {/* Quick Links */}

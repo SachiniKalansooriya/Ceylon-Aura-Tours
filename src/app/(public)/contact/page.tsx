@@ -10,6 +10,8 @@ import {
 } from "react-icons/fi";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 import ContactForm from "@/components/ContactForm";
+import SocialLinks from "@/components/SocialLinks";
+import { socialLinks } from "@/lib/social";
 
 import { siteName } from "@/lib/seo";
 
@@ -161,6 +163,14 @@ export default function ContactPage() {
                     </p>
                   </div>
                 </div>
+                {socialLinks.length > 0 && (
+                  <div className="mt-5 pt-5 border-t border-white/10">
+                    <h3 className="font-display font-bold text-white text-sm mb-3">
+                      Follow Our Journeys
+                    </h3>
+                    <SocialLinks />
+                  </div>
+                )}
               </div>
             </div>
 
