@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { CURRENCIES, type ExchangeRates, type RatesSnapshot } from "@/lib/currency";
 
@@ -66,7 +67,9 @@ async function saveStored(snapshot: RatesSnapshot): Promise<void> {
 async function fetchFromService(): Promise<RatesSnapshot | null> {
   try {
     const res = await fetch(RATES_URL, {
-      cache: "no-store", // caching is handled here, not by Next's fetch cache
+      // Must be cacheable: pages are pre-rendered (ISR), and a "no-store" fetch would make Next.js
+      // abort the static render. An hour of fetch caching is fine — the rates only change daily.
+      next: { revalidate: 3600 },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
     if (!res.ok) return null;
@@ -80,7 +83,9 @@ async function fetchFromService(): Promise<RatesSnapshot | null> {
     }
     if (Object.keys(rates).length === 0) return null;
     return { rates, updatedAt: new Date().toISOString() };
-  } catch {
+  } catch (err) {
+    // Let Next.js's internal control-flow errors through instead of treating them as an outage.
+    unstable_rethrow(err);
     return null;
   }
 }

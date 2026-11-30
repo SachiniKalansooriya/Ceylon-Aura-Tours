@@ -5,6 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { getExchangeRates } from "@/lib/exchange-rates";
 
+// Re-render public pages at least hourly so pages without their own revalidate (About, Contact)
+// pick up the daily exchange rates instead of keeping the ones from build time.
+export const revalidate = 3600;
+
 /** Featured destinations first, for the footer's "Top Destinations" links. */
 async function getTopDestinations(): Promise<FooterDestination[]> {
   try {
