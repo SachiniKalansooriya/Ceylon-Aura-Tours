@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import slugify from "slugify";
+import { CURRENCIES, DEFAULT_CURRENCY } from "@/lib/currency";
 
 interface PackageFormProps {
   initialData?: {
@@ -15,6 +16,7 @@ interface PackageFormProps {
     durationDays: number;
     price: number | null;
     priceLabel: string | null;
+    currency?: string | null;
     image: string | null;
     images: string | null;
     destinations: string;
@@ -41,6 +43,7 @@ export default function PackageForm({ initialData }: PackageFormProps) {
     durationDays: initialData?.durationDays || 1,
     price: initialData?.price ?? "",
     priceLabel: initialData?.priceLabel || "per person",
+    currency: initialData?.currency || DEFAULT_CURRENCY,
     image: initialData?.image || "",
     images: initialData?.images || "[]",
     destinations: initialData?.destinations || "[]",
@@ -260,10 +263,26 @@ export default function PackageForm({ initialData }: PackageFormProps) {
       </div>
 
       {/* Price */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Price (USD) — leave blank for &quot;Contact for price&quot;
+            Currency
+          </label>
+          <select
+            value={form.currency}
+            onChange={(e) => setForm({ ...form, currency: e.target.value })}
+            className="glass-input w-full"
+          >
+            {CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.code} ({c.symbol}) — {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Price ({form.currency}) — leave blank for &quot;Contact for price&quot;
           </label>
           <input
             type="number"

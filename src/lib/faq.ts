@@ -4,10 +4,16 @@
  * and the FAQPage structured data (Google requires the marked-up answers to be on the page).
  */
 import { formatPrice } from "@/lib/helpers";
+import { DEFAULT_CURRENCY, convertAmount, formatMoney, type ExchangeRates } from "@/lib/currency";
 
 export interface FaqItem {
   question: string;
   answer: string;
+  /**
+   * A price inside `answer`. `text` is the exact substring as written in the package's own
+   * currency (kept in the structured data); the visible FAQ swaps it for the visitor's currency.
+   */
+  price?: { text: string; amount: number; currency: string; label?: string | null; prefix?: string };
 }
 
 /* ───── Best time to visit, by Sri Lanka's two monsoon regions ───── */
@@ -62,6 +68,7 @@ export function packageFaqs(pkg: {
   durationDays: number;
   price: number | null;
   priceLabel: string | null;
+  currency: string;
   destinations: string[];
   inclusions: string[];
   exclusions: string[];
@@ -73,13 +80,19 @@ export function packageFaqs(pkg: {
     answer: `This tour is ${pkg.duration}${pkg.durationDays ? ` (${pkg.durationDays} days)` : ""}. Every tour is private, so we can add or remove days to fit your schedule.`,
   });
 
-  faqs.push({
-    question: `How much does the ${pkg.title} tour cost?`,
-    answer:
-      pkg.price != null
-        ? `${formatPrice(pkg.price, pkg.priceLabel)}. The final price depends on your group size, travel dates and hotel choice. Message us on WhatsApp for a free, no-obligation quote.`
-        : "The price depends on your group size, travel dates and hotel choice. Message us on WhatsApp and we'll send a free, no-obligation quote within hours.",
-  });
+  if (pkg.price != null) {
+    const text = formatPrice(pkg.price, pkg.priceLabel, pkg.currency);
+    faqs.push({
+      question: `How much does the ${pkg.title} tour cost?`,
+      answer: `${text}. The final price depends on your group size, travel dates and hotel choice. Message us on WhatsApp for a free, no-obligation quote.`,
+      price: { text, amount: pkg.price, currency: pkg.currency, label: pkg.priceLabel, prefix: "From" },
+    });
+  } else {
+    faqs.push({
+      question: `How much does the ${pkg.title} tour cost?`,
+      answer: "The price depends on your group size, travel dates and hotel choice. Message us on WhatsApp and we'll send a free, no-obligation quote within hours.",
+    });
+  }
 
   if (pkg.destinations.length > 0) {
     faqs.push({
@@ -112,8 +125,9 @@ export function packageFaqs(pkg: {
 
 export function destinationFaqs(
   dest: { name: string; slug: string },
-  tours: { durationDays: number; price: number | null }[],
-  nearby: string[]
+  tours: { durationDays: number; price: number | null; currency: string }[],
+  nearby: string[],
+  rates?: ExchangeRates | null
 ): FaqItem[] {
   const faqs: FaqItem[] = [];
 
@@ -132,14 +146,27 @@ export function destinationFaqs(
     });
   }
 
-  const prices = tours.map((t) => t.price).filter((p): p is number => p != null);
-  faqs.push({
-    question: `How much does a ${dest.name} tour cost?`,
-    answer:
-      prices.length > 0
-        ? `Tours that include ${dest.name} start from US$ ${Math.min(...prices)}. The final price depends on group size, trip length and hotel choice. Ask us on WhatsApp for a free quote.`
-        : `Every tour is private, so the price depends on your route, group size and hotel choice. Ask us on WhatsApp for a free, no-obligation quote.`,
-  });
+  // Cheapest tour, compared in USD since packages may be priced in different currencies.
+  // Without cached rates, only tours priced in one currency can be compared fairly.
+  const priced = tours.filter((t): t is typeof t & { price: number } => t.price != null);
+  const inUsd = (t: { price: number; currency: string }) => convertAmount(t.price, t.currency, DEFAULT_CURRENCY, rates);
+  const comparable = priced.every((t) => inUsd(t) !== null)
+    ? priced
+    : priced.filter((t) => t.currency === (priced.find((x) => x.currency === DEFAULT_CURRENCY) ?? priced[0]).currency);
+  const cheapest = [...comparable].sort((a, b) => (inUsd(a) ?? a.price) - (inUsd(b) ?? b.price))[0];
+  if (cheapest) {
+    const text = formatMoney(cheapest.price, cheapest.currency);
+    faqs.push({
+      question: `How much does a ${dest.name} tour cost?`,
+      answer: `Tours that include ${dest.name} start from ${text}. The final price depends on group size, trip length and hotel choice. Ask us on WhatsApp for a free quote.`,
+      price: { text, amount: cheapest.price, currency: cheapest.currency, prefix: "" },
+    });
+  } else {
+    faqs.push({
+      question: `How much does a ${dest.name} tour cost?`,
+      answer: `Every tour is private, so the price depends on your route, group size and hotel choice. Ask us on WhatsApp for a free, no-obligation quote.`,
+    });
+  }
 
   faqs.push({
     question: `Can I combine ${dest.name} with other places in Sri Lanka?`,

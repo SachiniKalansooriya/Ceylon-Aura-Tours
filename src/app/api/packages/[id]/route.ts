@@ -1,3 +1,4 @@
+import { toCurrencyCode } from "@/lib/currency";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
@@ -39,6 +40,7 @@ export async function PUT(request: NextRequest, { params }: Props) {
       durationDays: body.durationDays,
       price: body.price,
       priceLabel: body.priceLabel,
+      currency: toCurrencyCode(body.currency),
       image: body.image,
       images: body.images,
       destinations: body.destinations,

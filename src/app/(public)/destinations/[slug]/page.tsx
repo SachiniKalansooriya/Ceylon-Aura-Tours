@@ -6,11 +6,13 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiArrowLeft, FiCheck, FiArrowUpRight } from "react-icons/fi";
 import { prisma } from "@/lib/prisma";
 import { parseJSON } from "@/lib/helpers";
+import { Price } from "@/components/CurrencyProvider";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 import JsonLd from "@/components/JsonLd";
 import DestinationCard from "@/components/DestinationCard";
 import FaqSection from "@/components/FaqSection";
 import { destinationFaqs, faqJsonLd } from "@/lib/faq";
+import { getExchangeRates } from "@/lib/exchange-rates";
 import { resolveOldSlug } from "@/lib/slug-redirects";
 import { absoluteUrl, breadcrumbJsonLd, metaDescription } from "@/lib/seo";
 
@@ -84,7 +86,8 @@ export default async function DestinationDetailPage({ params }: Props) {
     ...otherDestinations.filter((d) => d.category !== dest.category),
   ].slice(0, 3);
 
-  const faqs = destinationFaqs(dest, relatedPackages, relatedDestinations.map((d) => d.name));
+  const ratesSnapshot = await getExchangeRates();
+  const faqs = destinationFaqs(dest, relatedPackages, relatedDestinations.map((d) => d.name), ratesSnapshot?.rates);
 
   const structuredData = [
     {
@@ -216,9 +219,7 @@ export default async function DestinationDetailPage({ params }: Props) {
                           </h3>
                           <p className="text-sm text-gray-500 mt-1">
                             {pkg.duration} &bull;{" "}
-                            {pkg.price
-                              ? `From US$ ${pkg.price}`
-                              : "Contact for price"}
+                            <Price amount={pkg.price || null} currency={pkg.currency} />
                           </p>
                         </div>
                         <span className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 group-hover:bg-primary-900 group-hover:text-white transition-all duration-300 flex-shrink-0">

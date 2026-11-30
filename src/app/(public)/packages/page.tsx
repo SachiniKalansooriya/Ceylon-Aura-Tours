@@ -45,6 +45,7 @@ export default async function PackagesPage() {
                 durationDays={pkg.durationDays}
                 price={pkg.price}
                 priceLabel={pkg.priceLabel}
+                currency={pkg.currency}
                 destinations={pkg.destinations}
                 index={i}
               />

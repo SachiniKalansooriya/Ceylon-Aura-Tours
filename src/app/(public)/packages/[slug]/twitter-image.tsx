@@ -12,7 +12,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const pkg = await prisma.package.findUnique({
     where: { slug, published: true },
-    select: { title: true, duration: true, price: true, priceLabel: true, image: true },
+    select: { title: true, duration: true, price: true, priceLabel: true, currency: true, image: true },
   });
   if (!pkg) {
     return renderOgCard({ eyebrow: "Tour Packages", title: "Private Sri Lanka Tours", photo: "/images/cta-bg.jpg" });
@@ -20,7 +20,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return renderOgCard({
     eyebrow: "Private Tour Package",
     title: pkg.title,
-    subtitle: [pkg.duration, formatPrice(pkg.price, pkg.priceLabel)].filter(Boolean).join("  ·  "),
+    subtitle: [pkg.duration, formatPrice(pkg.price, pkg.priceLabel, pkg.currency)].filter(Boolean).join("  ·  "),
     photo: pkg.image,
   });
 }

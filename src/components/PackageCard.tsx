@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { FiClock, FiArrowUpRight, FiMapPin } from "react-icons/fi";
-import { formatPrice, parseJSON } from "@/lib/helpers";
+import { parseJSON } from "@/lib/helpers";
+import { Price } from "@/components/CurrencyProvider";
 import { motion } from "framer-motion";
 
 interface PackageCardProps {
@@ -14,6 +15,7 @@ interface PackageCardProps {
   durationDays: number;
   price: number | null;
   priceLabel: string | null;
+  currency?: string | null;
   destinations: string;
   shortDesc?: string;
   index?: number;
@@ -27,6 +29,7 @@ export default function PackageCard({
   durationDays,
   price,
   priceLabel,
+  currency,
   destinations,
   index = 0,
 }: PackageCardProps) {
@@ -81,7 +84,7 @@ export default function PackageCard({
           {/* Price */}
           <div className="mb-3">
             <span className="inline-flex items-center gap-1 text-accent-400 text-sm font-semibold tracking-wide drop-shadow-lg">
-              {formatPrice(price, priceLabel)}
+              <Price amount={price} currency={currency} label={priceLabel} />
             </span>
           </div>
 

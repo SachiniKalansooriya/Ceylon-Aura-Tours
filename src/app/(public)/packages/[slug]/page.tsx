@@ -4,7 +4,8 @@ import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiClock, FiCheck, FiX, FiArrowLeft, FiMapPin } from "react-icons/fi";
 import { prisma } from "@/lib/prisma";
-import { parseJSON, formatPrice } from "@/lib/helpers";
+import { parseJSON } from "@/lib/helpers";
+import { Price, PriceNote } from "@/components/CurrencyProvider";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import PackageGallery from "@/components/PackageGallery";
 import JsonLd from "@/components/JsonLd";
@@ -94,6 +95,7 @@ export default async function PackageDetailPage({ params }: Props) {
     durationDays: pkg.durationDays,
     price: pkg.price,
     priceLabel: pkg.priceLabel,
+    currency: pkg.currency,
     destinations,
     inclusions,
     exclusions,
@@ -126,7 +128,7 @@ export default async function PackageDetailPage({ params }: Props) {
         offers: {
           "@type": "Offer",
           price: pkg.price,
-          priceCurrency: "USD",
+          priceCurrency: pkg.currency,
           availability: "https://schema.org/InStock",
           url: absoluteUrl(`/packages/${pkg.slug}`),
         },
@@ -172,8 +174,14 @@ export default async function PackageDetailPage({ params }: Props) {
                 {pkg.duration}
               </span>
               <span className="text-accent-500 font-bold text-lg">
-                {formatPrice(pkg.price, pkg.priceLabel)}
+                <Price amount={pkg.price} currency={pkg.currency} label={pkg.priceLabel} />
               </span>
+              <PriceNote
+                amount={pkg.price}
+                currency={pkg.currency}
+                label={pkg.priceLabel}
+                className="basis-full -mt-2 text-xs text-gray-400"
+              />
             </div>
 
             {/* Destinations */}

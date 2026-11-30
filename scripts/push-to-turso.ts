@@ -52,6 +52,7 @@ async function main() {
       durationDays INTEGER NOT NULL,
       price REAL,
       priceLabel TEXT,
+      currency TEXT NOT NULL DEFAULT 'USD',
       image TEXT,
       images TEXT,
       destinations TEXT NOT NULL,
@@ -67,6 +68,12 @@ async function main() {
       updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  // Add the price currency to Package tables created before it existed
+  try {
+    await client.execute(`ALTER TABLE Package ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
+  } catch {
+    // column already exists
+  }
   console.log("  ✅ Package table created");
 
   await client.execute(`

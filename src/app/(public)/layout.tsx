@@ -2,6 +2,8 @@ import Navbar from "@/components/Navbar";
 import Footer, { type FooterDestination } from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { prisma } from "@/lib/prisma";
+import { CurrencyProvider } from "@/components/CurrencyProvider";
+import { getExchangeRates } from "@/lib/exchange-rates";
 
 /** Featured destinations first, for the footer's "Top Destinations" links. */
 async function getTopDestinations(): Promise<FooterDestination[]> {
@@ -23,13 +25,13 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const topDestinations = await getTopDestinations();
+  const [topDestinations, ratesSnapshot] = await Promise.all([getTopDestinations(), getExchangeRates()]);
   return (
-    <>
+    <CurrencyProvider snapshot={ratesSnapshot}>
       <Navbar />
       <main className="min-h-screen">{children}</main>
       <Footer topDestinations={topDestinations} />
       <WhatsAppButton />
-    </>
+    </CurrencyProvider>
   );
 }

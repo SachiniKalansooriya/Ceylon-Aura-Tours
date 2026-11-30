@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { buildSimpleWhatsAppUrl } from "@/lib/whatsapp";
 
 import { siteName } from "@/lib/seo";
+import CurrencySwitcher from "@/components/CurrencySwitcher";
 
 /** Homepage quote section (see #get-a-quote in src/app/(public)/page.tsx). */
 const quoteHref = "/#get-a-quote";
@@ -93,10 +94,10 @@ export default function Navbar() {
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
     >
-      <nav className="section-padding">
-        <div className="flex items-center justify-between h-16 lg:h-20">
+      <nav className="w-full px-5 sm:px-8 lg:px-8 xl:px-10">
+        <div className="flex items-center justify-between gap-6 lg:gap-12 h-16 lg:h-20">
           {/* Logo */}
-<Link href="/" className="flex items-center gap-3 group">
+<Link href="/" className="flex flex-shrink-0 items-center gap-3 group">
   <img
     src="/images/ceylon_elephant_tours_logo.png"
     alt={siteName}
@@ -121,13 +122,13 @@ export default function Navbar() {
 </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center justify-end gap-1 ml-auto">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={`font-medium text-sm px-4 py-2 rounded-full transition-all duration-300 ${
+                className={`font-medium text-sm px-3 xl:px-4 py-2 rounded-full whitespace-nowrap transition-all duration-300 ${
                   showSolid
                     ? isActive(link.href)
                       ? "text-primary-900 bg-primary-50"
@@ -140,10 +141,10 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <motion.div className="ml-3" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.div className="ml-3 flex-shrink-0" whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 href={quoteHref}
-                className="inline-flex items-center bg-accent-500 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-accent-600 transition-colors shadow-sm"
+                className="inline-flex items-center whitespace-nowrap bg-accent-500 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-accent-600 transition-colors shadow-sm"
               >
                 Get a Quote
               </Link>
@@ -160,9 +161,13 @@ export default function Navbar() {
               <FaWhatsapp className="w-4 h-4" />
               <span className="hidden xl:inline">WhatsApp</span>
             </motion.a>
+            {/* Currency — far right corner */}
+            <div className={`ml-3 pl-3 border-l transition-colors duration-300 ${showSolid ? "border-gray-200" : "border-white/20"}`}>
+              <CurrencySwitcher solid={showSolid} />
+            </div>
           </div>
 
-          {/* Mobile Toggle */}
+          {/* Mobile menu toggle */}
           <motion.button
             className={`lg:hidden p-2 transition-colors ${
               showSolid ? "text-gray-700" : "text-white"
@@ -211,6 +216,16 @@ export default function Navbar() {
                 ))}
                 <motion.div
                   custom={navLinks.length}
+                  variants={menuItemVariants}
+                  initial="closed"
+                  animate="open"
+                  exit="exit"
+                  className="mt-2 pt-2 border-t border-gray-100"
+                >
+                  <CurrencySwitcher variant="menu" />
+                </motion.div>
+                <motion.div
+                  custom={navLinks.length + 1}
                   variants={menuItemVariants}
                   initial="closed"
                   animate="open"

@@ -27,6 +27,7 @@ model Package {
   durationDays  Int
   price         Float?   // null means "Contact for price"
   priceLabel    String?  // e.g. "per person" or "per vehicle"
+  currency      String   @default("USD") // currency the price is entered in (see src/lib/currency.ts)
   image         String?  // main image path
   images        String?  // JSON array of image paths
   destinations  String   // JSON array of destination slugs

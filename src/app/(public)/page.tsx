@@ -93,7 +93,8 @@ export default async function HomePage() {
     Ayubowan
   </span>
   <span className="block mt-2 text-3xl sm:text-4xl lg:text-5xl text-white">
-    Private Sri Lanka Tours &amp; Custom Holiday Packages
+    Private Sri Lanka Tours &amp;
+    <span className="block mt-3">Custom Holiday Packages</span>
   </span>
 </h1>
               </HeroTitle>
@@ -242,6 +243,7 @@ export default async function HomePage() {
                     durationDays={pkg.durationDays}
                     price={pkg.price}
                     priceLabel={pkg.priceLabel}
+                    currency={pkg.currency}
                     destinations={pkg.destinations}
                     index={i}
                   />

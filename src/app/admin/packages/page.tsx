@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import FeaturedToggle from "@/components/FeaturedToggle";
 import { MAX_FEATURED } from "@/lib/featured-limit";
+import { formatMoney } from "@/lib/currency";
 import { FiPlus, FiEdit, FiTrash2, FiEye, FiEyeOff, FiAlertTriangle, FiX } from "react-icons/fi";
 
 interface Package {
@@ -12,6 +13,7 @@ interface Package {
   slug: string;
   durationDays: number;
   price: number | null;
+  currency: string;
   featured: boolean;
   published: boolean;
 }
@@ -137,7 +139,7 @@ export default function AdminPackagesPage() {
                       <span className="font-medium text-gray-900">{pkg.title}</span>
                     </td>
                     <td className="py-3 px-4 text-gray-500">{pkg.durationDays}</td>
-                    <td className="py-3 px-4 text-gray-500">{pkg.price ? `US$ ${pkg.price}` : "—"}</td>
+                    <td className="py-3 px-4 text-gray-500">{pkg.price ? formatMoney(pkg.price, pkg.currency) : "—"}</td>
                     <td className="py-3 px-4">
                       <span className={`text-xs font-medium px-2 py-1 rounded-full ${pkg.published ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"}`}>
                         {pkg.published ? "Published" : "Draft"}
@@ -184,7 +186,7 @@ export default function AdminPackagesPage() {
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-xs text-gray-500">{pkg.durationDays} days</span>
                       <span className="text-xs text-gray-300">•</span>
-                      <span className="text-xs text-gray-500">{pkg.price ? `US$ ${pkg.price}` : "No price"}</span>
+                      <span className="text-xs text-gray-500">{pkg.price ? formatMoney(pkg.price, pkg.currency) : "No price"}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
