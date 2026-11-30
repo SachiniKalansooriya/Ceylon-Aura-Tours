@@ -215,26 +215,29 @@ async function main() {
   await client.execute(`CREATE INDEX IF NOT EXISTS SlugRedirect_targetId_idx ON SlugRedirect(targetId)`);
   console.log("  ✅ SlugRedirect table created");
 
-  // Seed admin user
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@ceylonauratours.com";
-  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
-  const hashedPassword = await hash(adminPassword, 12);
+  // Seed an admin user only when credentials are given explicitly (never with a default password)
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
 
-  // Check if admin exists
-  const existing = await client.execute({
-    sql: "SELECT id FROM User WHERE email = ?",
-    args: [adminEmail],
-  });
-
-  if (existing.rows.length === 0) {
-    const id = `cuid_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-    await client.execute({
-      sql: "INSERT INTO User (id, email, password, name, role) VALUES (?, ?, ?, ?, ?)",
-      args: [id, adminEmail, hashedPassword, "Admin", "admin"],
-    });
-    console.log(`\n  ✅ Admin user created: ${adminEmail}`);
+  if (!adminEmail || !adminPassword) {
+    console.log("\n  ℹ️  ADMIN_EMAIL / ADMIN_PASSWORD not set: skipped admin user seeding");
   } else {
-    console.log(`\n  ℹ️  Admin user already exists: ${adminEmail}`);
+    const existing = await client.execute({
+      sql: "SELECT id FROM User WHERE email = ?",
+      args: [adminEmail],
+    });
+
+    if (existing.rows.length === 0) {
+      const hashedPassword = await hash(adminPassword, 12);
+      const id = `cuid_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      await client.execute({
+        sql: "INSERT INTO User (id, email, password, name, role) VALUES (?, ?, ?, ?, ?)",
+        args: [id, adminEmail, hashedPassword, "Admin", "admin"],
+      });
+      console.log(`\n  ✅ Admin user created: ${adminEmail}`);
+    } else {
+      console.log(`\n  ℹ️  Admin user already exists: ${adminEmail}`);
+    }
   }
 
   console.log("\n🎉 Done! Your Turso database is ready.\n");
