@@ -94,7 +94,7 @@ export function isPerPersonLabel(label: string | null | undefined): boolean {
 /**
  * Estimated total in the package's currency, or null if the selection has no price
  * (the team then quotes it manually).
- * - accommodation off → tour-only price per person
+ * - accommodation off → tour-only price per person (none set → quoted manually)
  * - accommodation on with tiers → chosen tier's price per person
  * - otherwise → the package's own price (per person unless its label says otherwise)
  */
@@ -106,7 +106,7 @@ export function estimateTotal(
 
   let unitPrice: number | null;
   let perPerson = true;
-  if (!options.includeAccommodation && pricing.tourOnlyPrice != null) {
+  if (!options.includeAccommodation) {
     unitPrice = pricing.tourOnlyPrice;
   } else if (pricing.hotelTiers.length > 0) {
     unitPrice = pricing.hotelTiers.find((t) => t.name === options.tierName)?.price ?? null;

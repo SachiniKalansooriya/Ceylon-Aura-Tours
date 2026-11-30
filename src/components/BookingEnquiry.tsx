@@ -58,7 +58,8 @@ export default function BookingEnquiry(props: Props) {
   const id = (name: string) => `${uid}-${name}`;
 
   const pricing: BookingPricing = { price, priceLabel, hotelTiers, tourOnlyPrice };
-  const canExcludeHotels = tourOnlyPrice != null;
+  // The "Include accommodation" switch appears whenever there's an accommodation choice to make.
+  const canExcludeHotels = hotelTiers.length > 0 || tourOnlyPrice != null;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -373,8 +374,8 @@ export default function BookingEnquiry(props: Props) {
               </div>
             )}
 
-            {hotelTiers.length > 0 && (
-              <fieldset disabled={canExcludeHotels && !includeHotels} className="disabled:opacity-40 transition-opacity">
+            {hotelTiers.length > 0 && includeHotels && (
+              <fieldset>
                 <legend className="block text-sm font-semibold text-gray-700 mb-2">Hotel tier</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {hotelTiers.map((tier) => {

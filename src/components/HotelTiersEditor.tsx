@@ -158,8 +158,9 @@ export default function HotelTiersEditor({ tiers, onChange, tourOnlyPrice, onTou
           className="glass-input w-full sm:w-60"
         />
         <p className="text-xs text-gray-500 mt-1">
-          Price without any accommodation. When set, customers see an &quot;Include accommodation&quot;
-          switch; when blank, accommodation is always included.
+          Price without any accommodation, used when a customer switches &quot;Include
+          accommodation&quot; off. If blank, they can still switch it off, and the estimate shows
+          &quot;Price on request&quot; so you quote them yourself.
         </p>
       </div>
     </div>
