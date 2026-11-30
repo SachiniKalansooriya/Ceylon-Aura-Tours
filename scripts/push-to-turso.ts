@@ -53,6 +53,8 @@ async function main() {
       price REAL,
       priceLabel TEXT,
       currency TEXT NOT NULL DEFAULT 'USD',
+      hotelTiers TEXT,
+      tourOnlyPrice REAL,
       image TEXT,
       images TEXT,
       destinations TEXT NOT NULL,
@@ -68,11 +70,17 @@ async function main() {
       updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
-  // Add the price currency to Package tables created before it existed
-  try {
-    await client.execute(`ALTER TABLE Package ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
-  } catch {
-    // column already exists
+  // Add columns to Package tables created before they existed
+  for (const column of [
+    "currency TEXT NOT NULL DEFAULT 'USD'",
+    "hotelTiers TEXT",
+    "tourOnlyPrice REAL",
+  ]) {
+    try {
+      await client.execute(`ALTER TABLE Package ADD COLUMN ${column}`);
+    } catch {
+      // column already exists
+    }
   }
   console.log("  ✅ Package table created");
 

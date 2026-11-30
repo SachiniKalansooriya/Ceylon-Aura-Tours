@@ -28,6 +28,8 @@ model Package {
   price         Float?   // null means "Contact for price"
   priceLabel    String?  // e.g. "per person" or "per vehicle"
   currency      String   @default("USD") // currency the price is entered in (see src/lib/currency.ts)
+  hotelTiers    String?  // JSON array of { name, price } — per-person price per accommodation tier
+  tourOnlyPrice Float?   // per-person price without accommodation; null hides the "include accommodation" option
   image         String?  // main image path
   images        String?  // JSON array of image paths
   destinations  String   // JSON array of destination slugs

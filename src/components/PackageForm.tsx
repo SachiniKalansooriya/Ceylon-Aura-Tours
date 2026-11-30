@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import slugify from "slugify";
 import { CURRENCIES, DEFAULT_CURRENCY } from "@/lib/currency";
+import { parseHotelTiers } from "@/lib/booking";
+import HotelTiersEditor, { newTierDraft, validateTierDrafts, type TierDraft } from "@/components/HotelTiersEditor";
 
 interface PackageFormProps {
   initialData?: {
@@ -17,6 +19,8 @@ interface PackageFormProps {
     price: number | null;
     priceLabel: string | null;
     currency?: string | null;
+    hotelTiers?: string | null;
+    tourOnlyPrice?: number | null;
     image: string | null;
     images: string | null;
     destinations: string;
@@ -75,6 +79,13 @@ export default function PackageForm({ initialData }: PackageFormProps) {
       : ""
   );
 
+  const [tierDrafts, setTierDrafts] = useState<TierDraft[]>(() =>
+    parseHotelTiers(initialData?.hotelTiers).map((t) => newTierDraft(t.name, String(t.price)))
+  );
+  const [tourOnlyPrice, setTourOnlyPrice] = useState(
+    initialData?.tourOnlyPrice != null ? String(initialData.tourOnlyPrice) : ""
+  );
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -127,8 +138,21 @@ export default function PackageForm({ initialData }: PackageFormProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setError("");
+
+    // Check tiers before uploading anything, so a typo doesn't cost an upload.
+    const tierResult = validateTierDrafts(tierDrafts);
+    if ("error" in tierResult) {
+      setError(tierResult.error);
+      return;
+    }
+    const tourOnly = tourOnlyPrice.trim() === "" ? null : Number(tourOnlyPrice);
+    if (tourOnly !== null && (!Number.isFinite(tourOnly) || tourOnly < 0)) {
+      setError("Tour-only price must be 0 or more, or left blank.");
+      return;
+    }
+
+    setSaving(true);
 
     try {
       let imagePath = form.image;
@@ -163,6 +187,8 @@ export default function PackageForm({ initialData }: PackageFormProps) {
         inclusions: textToJsonArray(inclusionsText),
         exclusions: textToJsonArray(exclusionsText),
         itinerary: parseItineraryText(itineraryText),
+        hotelTiers: tierResult.tiers,
+        tourOnlyPrice: tourOnly,
       };
 
       const url = isEditing
@@ -307,6 +333,15 @@ export default function PackageForm({ initialData }: PackageFormProps) {
           />
         </div>
       </div>
+
+      {/* Hotel tiers (booking form prices) */}
+      <HotelTiersEditor
+        tiers={tierDrafts}
+        onChange={setTierDrafts}
+        tourOnlyPrice={tourOnlyPrice}
+        onTourOnlyPriceChange={setTourOnlyPrice}
+        currency={form.currency}
+      />
 
       {/* Image */}
       <div>

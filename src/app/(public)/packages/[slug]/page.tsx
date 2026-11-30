@@ -1,12 +1,12 @@
 import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
-import { FaWhatsapp } from "react-icons/fa";
 import { FiClock, FiCheck, FiX, FiArrowLeft, FiMapPin } from "react-icons/fi";
 import { prisma } from "@/lib/prisma";
 import { parseJSON } from "@/lib/helpers";
 import { Price, PriceNote } from "@/components/CurrencyProvider";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import BookingEnquiry from "@/components/BookingEnquiry";
+import { parseHotelTiers } from "@/lib/booking";
 import PackageGallery from "@/components/PackageGallery";
 import JsonLd from "@/components/JsonLd";
 import FaqSection from "@/components/FaqSection";
@@ -77,7 +77,6 @@ export default async function PackageDetailPage({ params }: Props) {
     ...extraImages.filter((img: string) => img !== pkg.image),
   ];
 
-  const whatsappUrl = buildWhatsAppUrl(destinations, undefined, undefined, undefined, pkg.title);
 
   // Link this package to its destination pages (names are free text, so match by name or slug).
   const allDestinations = await prisma.destination.findMany({
@@ -307,29 +306,18 @@ export default async function PackageDetailPage({ params }: Props) {
             <FaqSection faqs={faqs} />
           </div>
 
-          {/* Sidebar */}
+          {/* Sidebar: booking request */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 glass-card p-6">
-              <h3 className="font-display text-lg font-bold text-gray-900 mb-2">
-                Interested in this tour?
-              </h3>
-              <p className="text-sm text-gray-500 mb-6">
-                Send us a message on WhatsApp and we&apos;ll get back to you with a
-                personalized quote.
-              </p>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-3 bg-[#BCD5AC] text-black px-6 py-3.5 rounded-full font-bold text-base hover:bg-[#1fb855] transition-all duration-300 shadow-lg shadow-[#25D366]/20 hover:-translate-y-0.5"
-              >
-                <FaWhatsapp className="w-5 h-5" />
-                Ask About This Tour
-              </a>
-              <p className="text-xs text-gray-400 text-center mt-3">
-                We typically reply within a few hours
-              </p>
-            </div>
+            <BookingEnquiry
+              packageTitle={pkg.title}
+              duration={pkg.duration}
+              packageUrl={absoluteUrl(`/packages/${pkg.slug}`)}
+              currency={pkg.currency}
+              price={pkg.price}
+              priceLabel={pkg.priceLabel}
+              hotelTiers={parseHotelTiers(pkg.hotelTiers)}
+              tourOnlyPrice={pkg.tourOnlyPrice}
+            />
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 import { toCurrencyCode } from "@/lib/currency";
+import { serializeHotelTiers, toOptionalPrice } from "@/lib/booking";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
@@ -31,6 +32,8 @@ export async function POST(request: NextRequest) {
       price: body.price,
       priceLabel: body.priceLabel,
       currency: toCurrencyCode(body.currency),
+      hotelTiers: serializeHotelTiers(body.hotelTiers),
+      tourOnlyPrice: toOptionalPrice(body.tourOnlyPrice),
       image: body.image || null,
       images: body.images || null,
       destinations: body.destinations || "[]",
