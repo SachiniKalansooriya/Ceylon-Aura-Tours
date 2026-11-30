@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ReactNode } from "react";
 
@@ -14,17 +15,15 @@ interface PageHeroProps {
 export default function PageHero({ label, title, description, children, height = "60vh" }: PageHeroProps) {
   return (
     <section className="relative w-full overflow-hidden" style={{ minHeight: height }}>
-      {/* Background video */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover"
-      >
-        <source src="/videos/hero.webm" type="video/webm" />
-        <source src="/videos/hero.mp4" type="video/mp4" />
-      </video>
+      {/* Background image (the video is kept for the homepage hero only) */}
+      <Image
+        src="/images/cta-bg.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
 
       {/* Dark overlay — gradient from dark top (behind navbar) to slightly lighter middle to dark bottom */}
       <div

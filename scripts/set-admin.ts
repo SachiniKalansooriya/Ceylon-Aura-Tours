@@ -9,6 +9,9 @@
  *
  * If an admin with <email> exists its password is changed. Otherwise the
  * existing admin account is renamed to <email> (or one is created if none exist).
+ *
+ * Add --only to make <email> the single admin and DELETE every other account:
+ *   npm run set-admin -- <email> <password> --only
  */
 
 import { PrismaClient } from "@prisma/client";
@@ -16,11 +19,13 @@ import { PrismaLibSQL } from "@prisma/adapter-libsql";
 import bcrypt from "bcryptjs";
 import { passwordError } from "../src/lib/password-rules";
 
-const [emailArg, password] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const only = args.includes("--only");
+const [emailArg, password] = args.filter((a) => a !== "--only");
 const email = (emailArg ?? "").trim().toLowerCase();
 
 if (!email || !password) {
-  console.error("Usage: npm run set-admin -- <email> <password>");
+  console.error("Usage: npm run set-admin -- <email> <password> [--only]");
   process.exit(1);
 }
 
@@ -39,9 +44,34 @@ const prisma = turso
     })
   : new PrismaClient();
 
+/** Makes <email> the one and only admin: creates or updates it, then deletes every other account. */
+async function keepOnly(hashed: string) {
+  const others = await prisma.user.findMany({ where: { email: { not: email } }, select: { email: true } });
+  const removed = others.map((u) => u.email);
+
+  await prisma.$transaction([
+    prisma.user.upsert({
+      where: { email },
+      update: { password: hashed, role: "admin" },
+      create: { email, password: hashed, name: "Admin", role: "admin" },
+    }),
+    prisma.user.deleteMany({ where: { email: { not: email } } }),
+    // Pending reset codes for removed accounts are no longer useful.
+    prisma.passwordReset.deleteMany({ where: { email: { in: removed } } }),
+  ]);
+
+  console.log(`Admin login set to ${email}`);
+  console.log(removed.length > 0 ? `Removed: ${removed.join(", ")}` : "No other accounts to remove.");
+}
+
 async function main() {
   console.log(`Updating ${turso ? "LIVE Turso" : "local"} database...`);
   const hashed = await bcrypt.hash(password, 12);
+
+  if (only) {
+    await keepOnly(hashed);
+    return;
+  }
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
